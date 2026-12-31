@@ -1,4 +1,28 @@
-# GP Bikes Lite — Portimão (Unity / Android APK)
+# GP Bikes Lite — Portimão
+
+Game simulasi balap motor ala **GP Bikes** di sirkuit **Portimão**
+(Autódromo Internacional do Algarve, 4,592 km). Semua konten (sirkuit,
+motor, rider, UI, suara) dibangun **prosedural dari code** — tidak ada
+aset eksternal.
+
+## ⚠️ ENGINE GANTI KE GODOT
+
+Engine-nya **sudah diganti dari Unity ke Godot 4** (Unity sulit dipakai).
+Versi Godot ada di folder **`godot/`** — fisika, sirkuit, UI, audio,
+kamera, dan gaya berkenda diporting 1:1 ke GDScript. Lihat
+**[godot/README.md](godot/README.md)** untuk cara menjalankan dan ekspor
+Android APK.
+
+- Buka `godot/` di Godot 4.3+ → tekan F5 untuk main.
+- **Build APK tanpa install Godot**: tab GitHub **Actions → Godot Android APK
+  → Run workflow** → unduh artifact `GPBikesLite-Portimao-debug-apk`.
+- CI: `.github/workflows/build-godot.yml` (syntax check GDScript),
+  `.github/workflows/build-godot-apk.yml` (build APK Android).
+- Folder Unity di bawah **dipertahankan sebagai referensi** saja.
+
+---
+
+# Versi lama: Portimão (Unity / Android APK)
 
 Game simulasi balap motor ala **GP Bikes** di **Unity Engine**, yang
 output finalnya **APK Android**. Semua konten (sirkuit, motor, rider,

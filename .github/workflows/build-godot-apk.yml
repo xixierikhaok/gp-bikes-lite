@@ -1,0 +1,79 @@
+name: Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+jobs:
+  build-apk:
+    name: Export debug APK (arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # JDK 17: Godot's gradle build + keytool (debug keystore auto-generation)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Install Godot 4.3 stable
+        run: |
+          curl -L --fail -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot-bin
+          sudo mv /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+          godot --version
+
+      - name: Install Godot export templates
+        run: |
+          curl -L --fail -o /tmp/templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p "${HOME}/.local/share/godot/export_templates/4.3.stable"
+          unzip -o /tmp/templates.tpz -d /tmp/templates
+          mv /tmp/templates/templates/* "${HOME}/.local/share/godot/export_templates/4.3.stable/"
+          ls "${HOME}/.local/share/godot/export_templates/4.3.stable" | head
+
+      # Godot picks up JAVA_HOME / ANDROID_HOME automatically as editor
+      # setting defaults, and generates the debug keystore with keytool.
+      - name: Import project resources
+        run: godot --headless --path godot --import
+
+      - name: Export debug APK (installs gradle build template in one go)
+        run: |
+          mkdir -p dist
+          godot --headless --path godot --export-debug "Android" build/GPBikesLite.apk --install-android-build-template
+          find . -name "*.apk" -type f -exec cp {} dist/ \;
+          ls -la dist
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPBikesLite-Portimao-debug-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Attach APK to GitHub Release (tags only)
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build-apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: GPBikesLite-Portimao-debug-apk
+          path: dist
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk

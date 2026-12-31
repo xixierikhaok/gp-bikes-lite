@@ -19,3 +19,11 @@ sysinfo.txt
 # OS
 .DS_Store
 Thumbs.db
+# Godot
+godot/.godot/
+godot/build/
+*.translation
+
+# Godot Android build template (machine-local, auto-installed at export)
+godot/android/
+dist/
