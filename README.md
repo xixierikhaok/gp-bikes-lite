@@ -14,7 +14,10 @@ kamera, dan gaya berkenda diporting 1:1 ke GDScript. Lihat
 Android APK.
 
 - Buka `godot/` di Godot 4.3+ → tekan F5 untuk main.
-- CI: `.github/workflows/build-godot.yml` (syntax check GDScript).
+- **Build APK tanpa install Godot**: tab GitHub **Actions → Godot Android APK
+  → Run workflow** → unduh artifact `GPBikesLite-Portimao-debug-apk`.
+- CI: `.github/workflows/build-godot.yml` (syntax check GDScript),
+  `.github/workflows/build-godot-apk.yml` (build APK Android).
 - Folder Unity di bawah **dipertahankan sebagai referensi** saja.
 
 ---

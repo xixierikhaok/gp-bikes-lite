@@ -23,3 +23,7 @@ Thumbs.db
 godot/.godot/
 godot/build/
 *.translation
+
+# Godot Android build template (machine-local, auto-installed at export)
+godot/android/
+dist/

@@ -21,10 +21,26 @@ godot -e --path godot       # buka editor
 
 ## Ekspor Android (APK)
 
+### A. Lewat GitHub Actions (tanpa install apa pun) ← paling gampang
+
+1. Buka repo ini di GitHub → tab **Actions** → workflow **Godot Android APK**.
+2. Klik **Run workflow** → pilih branch → **Run workflow**.
+3. Tunggu ±5–10 menit, lalu unduh artifact **GPBikesLite-Portimao-debug-apk**
+   (isinya `GPBikesLite.apk`).
+4. Salin APK ke HP Android lalu install (boleh "unknown source").
+   Push ke `main` atau tag `v*` juga otomatis membuild APK.
+
+> APK hasil CI **debug-signed** — aman untuk dipasang sendiri.
+> Kalau mau rilis ke Play Store nanti, APK perlu release-signing.
+
+### B. Lewat Godot Editor di PC
+
 1. Editor → **Editor → Manage Export Templates** → Download & Install.
 2. **Project → Export…** → preset **Android** sudah disiapkan
    (`com.gpbikeslite.portimao`, ARM64, landscape).
 3. Klik **Export Project** (atau Export All) → `build/GPBikesLite.apk`.
+   Godot menyiapkan *gradle build template* otomatis saat ekspor
+   (butuh JDK 17 + Android SDK terpasang).
 4. Salin APK ke HP Android (min. Android 7.0 / ARM64) lalu install.
 
 ## Kontrol
