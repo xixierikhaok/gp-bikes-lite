@@ -52,7 +52,21 @@ jobs:
       - name: Export debug APK (installs gradle build template in one go)
         run: |
           mkdir -p dist
-          godot --headless --path godot --export-debug "Android" build/GPBikesLite.apk --install-android-build-template
+          set +e
+          godot --headless --path godot --export-debug "Android" build/GPBikesLite.apk --install-android-build-template > export.log 2>&1
+          rc=$?
+          set -e
+          echo "godot exit code: $rc"
+          echo "----- export.log (tail) -----"
+          tail -50 export.log
+          # surface Godot errors as annotations (readable from the checks API)
+          grep -E "SCRIPT ERROR|Parse Error|ERROR:|Failed|failed|Cannot|Invalid|not found|missing" export.log | sort -u | head -25 > errs.txt
+          i=0
+          while IFS= read -r line; do
+            i=$((i+1))
+            echo "::error title=godot export #$i::${line:0:350}"
+          done < errs.txt
+          [ "$rc" -ne 0 ] && exit 1
           find . -name "*.apk" -type f -exec cp {} dist/ \;
           ls -la dist
 
