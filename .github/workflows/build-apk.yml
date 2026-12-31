@@ -1,16 +1,22 @@
 name: Build Android APK (Unity)
 
-# Build APK 100% di GitHub Actions (tanpa PC Unity).
-# Cara pakai dari HP/browser:
-#   1) Actions tab -> "Build Android APK (Unity)" -> Run workflow.
-#      Run PERTAMA akan gagal di aktivasi lisensi, tapi menghasilkan
-#      artifact "unity-activation-file" (.ulf). Itu normal untuk lisensi Personal gratis.
-#   2) Download artifact itu, upload file .ulf ke https://license.unity3d.com/manual
-#      lalu download Unity_lic.ulf yang dihasilkan Unity.
-#   3) Di repo ini: Settings -> Secrets and variables -> Actions ->
-#      New repository secret: UNITY_LICENSE = isi file Unity_lic.ulf
-#   4) Run workflow lagi -> APK muncul sebagai artifact "GPBikesLite-APK".
+# Build APK 100% di GitHub Actions (tanpa PC Unity untuk build-nya).
+# Syarat sekali saja: lisensi Unity Personal (gratis) sebagai GitHub secrets.
+#   1) Di PC mana pun yang ada Unity Hub (pinjam/warnet/cloud VM juga bisa):
+#      login akun Unity -> Preferences -> Licenses -> Add -> "Get a free personal license".
+#   2) Salin isi file lisensinya:
+#        Windows: C:\ProgramData\Unity\Unity_lic.ulf
+#        Mac:     /Library/Application Support/Unity/Unity_lic.ulf
+#        Linux:   ~/.local/share/unity3d/Unity/Unity_lic.ulf
+#   3) Di repo ini: Settings -> Secrets and variables -> Actions -> buat secrets:
+#        UNITY_LICENSE = isi .ulf di atas
+#        UNITY_EMAIL / UNITY_PASSWORD = email & password akun Unity tsb
+#      (cukup diisi di UI GitHub, JANGAN pernah dibagikan ke chat/orang lain)
+#   4) Actions tab -> "Build Android APK (Unity)" -> Run workflow ->
+#      download artifact "GPBikesLite-APK", extract zip-nya, install .apk di HP.
 # Panduan resmi: https://game.ci/docs/github/activation/
+# Catatan: tanpa secrets itu run akan berhenti di "Missing Unity License File"
+# (terbukti di run 52902378489) — itu satu-satunya blocker, bukan error project.
 on:
   workflow_dispatch:
 
@@ -47,18 +53,6 @@ jobs:
           buildMethod: GPBikesLite.EditorTools.BuildHelper.BuildAndroidCLI
           # androidPackage = file .apk (enum game-ci v4). Tanpa custom keystore -> Unity pakai debug keystore.
           androidExportType: androidPackage
-
-      # Hanya terpakai pada run pertama (sebelum UNITY_LICENSE diisi):
-      # game-ci/Unity meletakkan file permintaan aktivasi (.ulf) di workspace.
-      - name: Upload activation file (first run only)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unity-activation-file
-          path: |
-            *.ulf
-            **/*.ulf
-          if-no-files-found: warn
 
       - name: Upload APK artifact
         if: success()
