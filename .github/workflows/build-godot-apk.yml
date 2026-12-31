@@ -20,11 +20,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      # GitHub ubuntu-latest runners ship with a preinstalled Android SDK
+      # (ANDROID_HOME is already set); just ensure the packages we need.
+      - name: Ensure Android SDK packages
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --list-installed | head -40 || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
 
       - name: Install Godot 4.3 stable
         run: |
