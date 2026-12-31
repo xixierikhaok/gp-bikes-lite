@@ -1,0 +1,30 @@
+name: Godot CI
+
+on:
+  push:
+    paths:
+      - "godot/**"
+      - ".github/workflows/build-godot.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/build-godot.yml"
+  workflow_dispatch:
+
+jobs:
+  gdscript-syntax:
+    name: GDScript syntax check (gdtoolkit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install gdtoolkit
+        run: pip install "gdtoolkit==4.*"
+      - name: Parse all GDScript files
+        run: |
+          find godot/scripts -name "*.gd" -print0 | xargs -0 gdparse
+      - name: Lint (advisory)
+        run: |
+          find godot/scripts -name "*.gd" -print0 | xargs -0 gdlint || true

@@ -19,3 +19,7 @@ sysinfo.txt
 # OS
 .DS_Store
 Thumbs.db
+# Godot
+godot/.godot/
+godot/build/
+*.translation
