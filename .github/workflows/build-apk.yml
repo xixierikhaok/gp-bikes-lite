@@ -1,0 +1,41 @@
+name: Build Android APK (Unity)
+
+# Manual build: Actions -> "Build Android APK (Unity)" -> Run workflow.
+# Requires repository secrets (Unity Personal license activation):
+#   UNITY_LICENSE, and optionally UNITY_EMAIL / UNITY_PASSWORD.
+# See https://game.ci/docs/github/activation/
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build with Unity (game-ci)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: 2022.3.62f1
+          buildMethod: GPBikesLite.EditorTools.BuildHelper.BuildAndroidCLI
+          androidExportType: android-package
+          androidKeystoreName: user.keystore
+          androidKeystoreBase64Secret: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyAliasName: ${{ secrets.ANDROID_KEY_ALIAS_NAME }}
+          androidKeyAliasPass: ${{ secrets.ANDROID_KEY_ALIAS_PASS }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPBikesLite-APK
+          path: build/**/*.apk
+          if-no-files-found: error
