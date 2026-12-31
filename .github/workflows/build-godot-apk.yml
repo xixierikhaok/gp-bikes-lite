@@ -53,7 +53,7 @@ jobs:
         run: |
           mkdir -p dist
           set +e
-          godot --headless --path godot --export-debug "Android" build/GPBikesLite.apk --install-android-build-template > export.log 2>&1
+          godot --headless --path godot --export-debug "Android" "$PWD/dist/GPBikesLite.apk" --install-android-build-template > export.log 2>&1
           rc=$?
           set -e
           echo "godot exit code: $rc"
