@@ -25,7 +25,7 @@ Yang dibutuhkan di PC kamu:
    **`GP Bikes Lite → 1. Setup Scene (Portimao)`**
    Ini membuat scene `Assets/GPBikesLite/Scenes/Portimao.unity`.
 4. Klik **`GP Bikes Lite → 3. Build APK`**
-   APK jadi di folder `Build/GPBikesLite.apk`
+   APK jadi di folder `build/GPBikesLite.apk`
    (application id `com.gpbikeslite.portimao`, IL2CPP, ARM64, landscape,
    minimum Android 7.0 / API 24).
 5. Salin APK ke HP Android, install, main. **Landscape** ya.

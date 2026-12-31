@@ -1,22 +1,41 @@
 name: Build Android APK (Unity)
 
-# Manual build: Actions -> "Build Android APK (Unity)" -> Run workflow.
-# Requires repository secrets (Unity Personal license activation):
-#   UNITY_LICENSE, and optionally UNITY_EMAIL / UNITY_PASSWORD.
-# See https://game.ci/docs/github/activation/
+# Build APK 100% di GitHub Actions (tanpa PC Unity).
+# Cara pakai dari HP/browser:
+#   1) Actions tab -> "Build Android APK (Unity)" -> Run workflow.
+#      Run PERTAMA akan gagal di aktivasi lisensi, tapi menghasilkan
+#      artifact "unity-activation-file" (.ulf). Itu normal untuk lisensi Personal gratis.
+#   2) Download artifact itu, upload file .ulf ke https://license.unity3d.com/manual
+#      lalu download Unity_lic.ulf yang dihasilkan Unity.
+#   3) Di repo ini: Settings -> Secrets and variables -> Actions ->
+#      New repository secret: UNITY_LICENSE = isi file Unity_lic.ulf
+#   4) Run workflow lagi -> APK muncul sebagai artifact "GPBikesLite-APK".
+# Panduan resmi: https://game.ci/docs/github/activation/
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Build APK
+    name: Build APK (Unity 2022.3 LTS, Android ARM64)
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
 
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
       - name: Build with Unity (game-ci)
+        id: build
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -26,14 +45,23 @@ jobs:
           targetPlatform: Android
           unityVersion: 2022.3.62f1
           buildMethod: GPBikesLite.EditorTools.BuildHelper.BuildAndroidCLI
+          # android-package = file .apk. Tanpa custom keystore -> Unity pakai debug keystore.
           androidExportType: android-package
-          androidKeystoreName: user.keystore
-          androidKeystoreBase64Secret: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-          androidKeyAliasName: ${{ secrets.ANDROID_KEY_ALIAS_NAME }}
-          androidKeyAliasPass: ${{ secrets.ANDROID_KEY_ALIAS_PASS }}
+
+      # Hanya terpakai pada run pertama (sebelum UNITY_LICENSE diisi):
+      # game-ci/Unity meletakkan file permintaan aktivasi (.ulf) di workspace.
+      - name: Upload activation file (first run only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-activation-file
+          path: |
+            *.ulf
+            **/*.ulf
+          if-no-files-found: warn
 
       - name: Upload APK artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: GPBikesLite-APK

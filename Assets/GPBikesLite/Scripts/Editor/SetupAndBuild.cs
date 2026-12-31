@@ -18,7 +18,7 @@ namespace GPBikesLite.EditorTools
     {
         const string ScenePath = "Assets/GPBikesLite/Scenes/Portimao.unity";
         const string BundleId = "com.gpbikeslite.portimao";
-        const string ApkPath = "Build/GPBikesLite.apk";
+        const string ApkPath = "build/GPBikesLite.apk"; // lowercase: game-ci artifact path on Linux
 
         [MenuItem("GP Bikes Lite/1. Setup Scene (Portimao)")]
         public static void SetupScene()
@@ -110,7 +110,7 @@ namespace GPBikesLite.EditorTools
             }
             ConfigureAndroid();
 
-            Directory.CreateDirectory("Build");
+            Directory.CreateDirectory("build");
             string outPath = Path.Combine(Directory.GetCurrentDirectory(), ApkPath);
             var options = new BuildPlayerOptions
             {
